@@ -339,13 +339,29 @@ public class SyncService extends Service {
     }
 
     private String documentHash(String path) {
-        String hash = SyncActions.documentHash(settings, path);
-        if (hash == null) {
-            Log.w(TAG, "Could not hash " + path + " (file missing or unreadable?)");
-            settings.recordSyncError("Cannot read book file: " + path);
-        }
-        return hash;
+    java.io.File file = new java.io.File(path);
+
+    Log.i(TAG, "HASH DIAGNOSTIC: path=" + path
+            + ", exists=" + file.exists()
+            + ", isFile=" + file.isFile()
+            + ", canRead=" + file.canRead()
+            + ", length=" + file.length());
+
+    String hash = SyncActions.documentHash(settings, path);
+
+    if (hash == null) {
+        String error = "Hash failed: exists=" + file.exists()
+                + ", isFile=" + file.isFile()
+                + ", readable=" + file.canRead()
+                + ", path=" + path;
+
+        Log.e(TAG, error);
+        settings.recordSyncError(error);
     }
+
+    return hash;
+}
+
 
     private void remember(OnyxMetadataRepository.Book book) {
         Seen seen = new Seen();
